@@ -15,7 +15,6 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ### Learning Resources
 
-- [CKA Exam Difficulty 2026 – passitexams.com](https://passitexams.com/articles/cka-exam-difficulty/) — Troubleshooting described as "the King of the CKA"
 - [My CKA Exam-Day Experience – DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3)
 
 ### Exam Tips
@@ -39,7 +38,7 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ### Learning Resources
 
-- [CKA 2025 Isn't Harder — 3-Attempt Story](https://aws.plainenglish.io/cka-2025-isnt-harder-here-s-my-3-attempt-story-to-prove-it-44a0a04757b3) — Overconfidence trap and time management under pressure
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises) — Overconfidence trap and time management under pressure
 - [CKA Certified Kubernetes Administrator Guide – GitHub](https://github.com/theplatformlab/CKA-Certified-Kubernetes-Administrator)
 
 ### Exam Tips
@@ -84,7 +83,7 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ### Learning Resources
 
-- [CKA Practice Test 2026 – ckaexam.com](https://ckaexam.com/)
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises)
 
 ### Exam Tips
 
@@ -107,7 +106,6 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 ### Learning Resources
 
 - [My CKA Exam-Day Experience – DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3) — "Services and networking tasks tripped me up early"
-- [CKA Exam Difficulty 2026 – passitexams.com](https://passitexams.com/articles/cka-exam-difficulty/)
 
 ### Exam Tips
 

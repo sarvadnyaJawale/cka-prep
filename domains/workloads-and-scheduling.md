@@ -10,8 +10,7 @@
 
 ### Learning Resources
 
-- [KodeKloud — Deployments](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
-- [CKA Exam Difficulty 2026 — passitexams.com](https://passitexams.com/articles/cka-exam-difficulty/)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
 
 ### Exam Tips
 
@@ -33,7 +32,7 @@
 
 ### Learning Resources
 
-- [KodeKloud — ConfigMaps & Secrets Lab](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
 
 ### Exam Tips
 
@@ -53,7 +52,7 @@
 
 ### Learning Resources
 
-- [KodeKloud — HPA Lab](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
 
 ### Exam Tips
 
@@ -79,7 +78,7 @@
 
 ### Learning Resources
 
-- [KodeKloud — Workload Primitives](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
 - [My CKA Exam-Day Experience — DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3)
 
 ### Exam Tips
@@ -107,8 +106,8 @@
 
 ### Learning Resources
 
-- [KodeKloud — Scheduling Lab](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
-- [CKA 2025 Isn't Harder — 3-Attempt Story](https://aws.plainenglish.io/cka-2025-isnt-harder-here-s-my-3-attempt-story-to-prove-it-44a0a04757b3)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises)
 
 ### Exam Tips
 

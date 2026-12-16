@@ -17,8 +17,8 @@
 
 ### Learning Resources
 
-- [KodeKloud — RBAC Lab](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
-- [Killer.sh CKA Simulator — RBAC scenarios](https://killer.sh/)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
+- [CKA Practice Exercises — GitHub](https://github.com/alijahnas/CKA-practice-exercises)
 
 ### Exam Tips
 
@@ -59,7 +59,7 @@
 
 ### Learning Resources
 
-- [KodeKloud — Cluster Installation Lab](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
 
 ### Exam Tips
 
@@ -78,7 +78,7 @@
 
 ### Learning Resources
 
-- [CKA 2025 Isn't Harder — 3-Attempt Story](https://aws.plainenglish.io/cka-2025-isnt-harder-here-s-my-3-attempt-story-to-prove-it-44a0a04757b3)
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises)
 - [My CKA Exam-Day Experience — DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3)
 
 ### Exam Tips
@@ -137,7 +137,7 @@
 
 ### Exam Tips
 
-- Helm and Kustomize were added to the CKA curriculum in February 2025 and caught many candidates off guard ([CKA Exam Difficulty 2026](https://passitexams.com/articles/cka-exam-difficulty/)).
+- Helm and Kustomize were added to the CKA curriculum in February 2025 and caught many candidates off guard (2025 curriculum update).
 - **Helm commands to know cold:** `helm repo add`, `helm repo update`, `helm install`, `helm upgrade`, `helm list`, `helm uninstall`, `helm search repo`.
 - **Kustomize commands:** `kubectl apply -k <dir>`, `kubectl kustomize <dir>`.
 - Know how to create a basic `kustomization.yaml` with `resources:` and `patchesStrategicMerge:`.
@@ -179,7 +179,7 @@
 
 ### Exam Tips
 
-- CRDs were added to the CKA in the February 2025 curriculum update ([CKA Exam Difficulty 2026](https://passitexams.com/articles/cka-exam-difficulty/)).
+- CRDs were added to the CKA in the February 2025 curriculum update (2025 curriculum update).
 - Know how to create a CRD YAML and apply it, then create a custom resource instance.
 - Understand that an Operator = CRD + custom controller.
 - Practice: `kubectl get crd`, `kubectl describe crd <name>`, `kubectl get <custom-resource>`.

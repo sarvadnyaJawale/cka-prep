@@ -12,8 +12,7 @@
 
 ### Learning Resources
 
-- [KodeKloud — Storage Classes Lab](https://kodekloud.com/courses/certified-kubernetes-administrator-cka/)
-- [CKA Exam Difficulty 2026 — passitexams.com](https://passitexams.com/articles/cka-exam-difficulty/)
+- [Killercoda — Free CKA Scenarios](https://killercoda.com/)
 - [CKA Certified Kubernetes Administrator Guide — GitHub](https://github.com/theplatformlab/CKA-Certified-Kubernetes-Administrator)
 
 ## Configure volume types, access modes and reclaim policies
@@ -29,7 +28,7 @@
 
 ### Learning Resources
 
-- [killer.sh CKA Simulator](https://killer.sh/) — Storage scenarios closely mirror real exam tasks
+- [CKA Practice Exercises — GitHub](https://github.com/alijahnas/CKA-practice-exercises)
 - [My CKA Exam-Day Experience — DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3)
 - [K8s Operations Runbook — GitHub](https://github.com/sv222/k8s-operations-runbook)
 
@@ -45,6 +44,6 @@
 
 ### Learning Resources
 
-- [CKA 2025 Isn't Harder — 3-Attempt Story](https://aws.plainenglish.io/cka-2025-isnt-harder-here-s-my-3-attempt-story-to-prove-it-44a0a04757b3)
-- [CKA Practice Test 2026 — ckaexam.com](https://ckaexam.com/)
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises)
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises)
 - [Certified Kubernetes Administrator Exam Guide — k8s.guide](https://www.k8s.guide/certifications/cka/)

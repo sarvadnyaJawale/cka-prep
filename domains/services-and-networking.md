@@ -10,7 +10,6 @@
 
 ### Learning Resources
 
-- [CKA Exam Difficulty 2026 — passitexams.com](https://passitexams.com/articles/cka-exam-difficulty/) — Services & Networking trips candidates up early; practice Pod-to-Pod and Pod-to-Service flows
 - [CKA Exam Guide — k8s.guide](https://www.k8s.guide/certifications/cka/)
 
 ### Exam Tips
@@ -53,7 +52,7 @@
 
 ### Learning Resources
 
-- [CKA 2025 Isn't Harder — 3-Attempt Story](https://aws.plainenglish.io/cka-2025-isnt-harder-here-s-my-3-attempt-story-to-prove-it-44a0a04757b3)
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises)
 - [Kubernetes Operations Runbook — GitHub](https://github.com/sv222/k8s-operations-runbook)
 
 ### Exam Tips
@@ -95,8 +94,7 @@
 
 ### Learning Resources
 
-- [CKA Exam Difficulty 2026 — passitexams.com](https://passitexams.com/articles/cka-exam-difficulty/)
-- [CKA Practice Test 2026 — ckaexam.com](https://ckaexam.com/)
+- [CKA Exercises — GitHub](https://github.com/chadmcrowell/CKA-Exercises)
 
 ### Exam Tips
 
