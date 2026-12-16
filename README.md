@@ -23,7 +23,7 @@ Every competency links to the **exact kubernetes.io documentation** allowed duri
 Each domain file has two sections per competency:
 
 1. **Exam-Allowed Docs** — Only `kubernetes.io` links (the documentation you can reference during the exam)
-2. **Learning Resources** — Community blogs, KodeKloud, Killer.sh references for study (not available during exam)
+2. **Learning Resources** — Free community resources (Killercoda, GitHub exercises, blogs) for study (not available during exam)
 
 ## Coverage Guarantee
 
@@ -55,6 +55,21 @@ python check_coverage.py
 - **etcd backup/restore** appears frequently — practice the exact commands
 - **RBAC** is almost guaranteed — know Role, ClusterRole, RoleBinding, ClusterRoleBinding cold
 - **kubeadm upgrade** steps: drain → upgrade kubeadm → upgrade apply → upgrade kubelet → uncordon
+
+## Speed Preparation
+
+The CKA is a performance-based exam — knowledge alone doesn't pass it. Time pressure (~6 min/task) is the #1 failure mode reported by candidates.
+
+**Timed practice:**
+- Your exam registration includes **2 free killer.sh simulator sessions** (36 hours access each). These are the closest practice to real exam difficulty. Use them in the final week.
+- [Killercoda CKA Scenarios](https://killercoda.com/killer-shell-cka) — free interactive labs for building muscle memory before your killer.sh sessions.
+
+**Speed techniques:**
+- **Imperative commands over YAML** — `kubectl create deployment nginx --image=nginx --replicas=3` is faster than writing a manifest.
+- **`--dry-run=client -o yaml`** — generate YAML templates when you do need manifests: `kubectl run nginx --image=nginx --dry-run=client -o yaml > pod.yaml`.
+- **kubectl aliases** — add `alias k=kubectl` and enable bash completion (`source <(kubectl completion bash)`) at the start of the exam.
+- **[kubectl Cheat Sheet](https://kubernetes.io/docs/reference/kubectl/cheatsheet/)** — this page is exam-allowed and has every shortcut you need. Bookmark it.
+- **Skip-and-return strategy** — if a task takes more than 8 minutes, flag it and move on. Come back after finishing easier tasks.
 
 ## Contributing
 

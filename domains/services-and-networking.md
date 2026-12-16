@@ -10,6 +10,7 @@
 
 ### Learning Resources
 
+- [Killercoda — CKA Scenarios](https://killercoda.com/killer-shell-cka)
 - [CKA Exam Guide — k8s.guide](https://www.k8s.guide/certifications/cka/)
 
 ### Exam Tips
@@ -29,6 +30,7 @@
 
 ### Learning Resources
 
+- [Killercoda — CKA Scenarios](https://killercoda.com/killer-shell-cka)
 - [My CKA Exam-Day Experience — DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3)
 - [CKA Certified Kubernetes Administrator Guide — GitHub](https://github.com/theplatformlab/CKA-Certified-Kubernetes-Administrator)
 

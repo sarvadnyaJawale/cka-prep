@@ -15,6 +15,7 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ### Learning Resources
 
+- [Killercoda — CKA Scenarios](https://killercoda.com/killer-shell-cka)
 - [My CKA Exam-Day Experience – DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3)
 
 ### Exam Tips
@@ -105,6 +106,7 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ### Learning Resources
 
+- [Killercoda — CKA Scenarios](https://killercoda.com/killer-shell-cka)
 - [My CKA Exam-Day Experience – DEV Community](https://dev.to/shahzadahmad91/my-cka-exam-day-experience-what-went-right-what-went-wrong-and-lessons-learned-5gd3) — "Services and networking tasks tripped me up early"
 
 ### Exam Tips
