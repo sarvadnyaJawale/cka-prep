@@ -126,7 +126,7 @@
 ### Exam-Allowed Docs
 
 - [Managing Kubernetes Objects Using Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)
-- [Declarative Management with Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)
+- [kubectl apply Reference](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_apply/)
 
 > **Important:** The CKA exam also allows access to [Helm Documentation (helm.sh/docs)](https://helm.sh/docs/). kubernetes.io has limited Helm coverage. Bookmark the Helm docs separately.
 

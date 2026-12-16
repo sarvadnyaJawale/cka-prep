@@ -39,6 +39,7 @@
 - Default deny policies are common: an empty `podSelector: {}` with no ingress rules blocks all inbound traffic to a namespace.
 - Remember: NetworkPolicy requires a CNI plugin that supports it (Calico, Cilium). The exam environment has one pre-installed.
 - Practice writing policies from scratch — don't rely on copying from docs during the exam; the YAML structure for `ingress.from` and `egress.to` with mixed selectors is easy to get wrong under time pressure.
+- **DNS egress gotcha:** when writing egress rules, always allow DNS (UDP port 53) or all name resolution breaks. Candidates report losing points by forgetting this.
 
 ---
 
@@ -69,6 +70,7 @@
 ### Exam-Allowed Docs
 
 - [Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/)
+- [Gateway API Documentation (gateway-api.sigs.k8s.io)](https://gateway-api.sigs.k8s.io/)
 
 ### Learning Resources
 
@@ -79,7 +81,8 @@
 - Gateway API was added to the CKA curriculum in February 2025 and caught many candidates off guard.
 - Key resources to understand: `GatewayClass`, `Gateway`, and `HTTPRoute`.
 - Gateway API is the successor to Ingress — it separates infrastructure concerns (GatewayClass/Gateway managed by cluster operators) from routing concerns (HTTPRoute managed by application developers).
-- During the exam, the Gateway API docs page on kubernetes.io has the YAML examples you need. Bookmark it.
+- During the exam, both the kubernetes.io Gateway API page AND `gateway-api.sigs.k8s.io` are allowed. Bookmark both.
+- Candidates report 3-5 Gateway API questions. Common task: "Transition a web service from Ingress to Gateway API" using GatewayClass → Gateway → HTTPRoute.
 
 ---
 

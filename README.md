@@ -40,7 +40,7 @@ python check_coverage.py
 ## Exam Environment
 
 - **Kubernetes version:** Check [CNCF CKA page](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) for current version
-- **Allowed docs during exam:** `kubernetes.io/docs`, `kubernetes.io/blog`, `helm.sh/docs`
+- **Allowed docs during exam:** `kubernetes.io/docs`, `kubernetes.io/blog`, `helm.sh/docs`, `gateway-api.sigs.k8s.io`
 - **Exam format:** Performance-based, 2 hours, ~15-20 tasks
 - **Pass score:** 66%
 - **Retake:** One free retake included

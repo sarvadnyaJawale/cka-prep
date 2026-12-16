@@ -34,6 +34,8 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 - [Debug Clusters](https://kubernetes.io/docs/tasks/debug/debug-cluster/)
 - [kubectl describe Reference](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/)
 - [Static Pod Manifests](https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/)
+- [PKI Certificates and Requirements](https://kubernetes.io/docs/setup/best-practices/certificates/)
+- [kubeadm certs](https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-certs/)
 
 ### Learning Resources
 
@@ -46,6 +48,7 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 - Common scenario: a typo in a static pod manifest. Check with `kubectl -n kube-system get pods` → find CrashLoopBackOff → `kubectl -n kube-system logs <pod>` → fix the YAML in `/etc/kubernetes/manifests/`.
 - etcd issues: check `etcd` pod logs, verify cert paths (`--cert-file`, `--key-file`, `--trusted-ca-file`) match files in `/etc/kubernetes/pki/etcd/`.
 - kube-proxy runs as a DaemonSet. If networking is broken cluster-wide, check `kubectl -n kube-system get ds kube-proxy`.
+- **Expired certificates** are a common scenario. Check with `kubeadm certs check-expiration`. Renew with `kubeadm certs renew all` followed by restarting control plane static pods.
 
 ---
 

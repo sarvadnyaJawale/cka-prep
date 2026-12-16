@@ -74,6 +74,8 @@
 - [Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/)
 - [CronJobs](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)
 - [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/)
+- [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)
 
 ### Learning Resources
 
@@ -86,6 +88,8 @@
 - Candidates report tasks like: "create a CronJob that runs every 5 minutes" — know the cron schedule syntax (`*/5 * * * *`).
 - DaemonSet questions often involve running a logging or monitoring agent on every node. Know that DaemonSets bypass the scheduler by default.
 - Self-healing: if a Pod managed by a ReplicaSet/Deployment is deleted, the controller recreates it. Standalone Pods do not self-heal.
+- **Init Containers** are frequently tested. Common task: "Add an init container that creates a file before the main container starts." Pattern: `initContainers:` with busybox running `until nc -z mydb 3306; do sleep 2; done` to wait for a dependency.
+- **Sidecar Containers** (GA in Kubernetes 1.29): log collection sidecars sharing volumes with the main container. Know the `restartPolicy: Always` field on an init container that makes it a native sidecar.
 
 ---
 
