@@ -27,6 +27,22 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Node worker01 is NotReady — investigate and fix."** Most-reported CKA task. Causes: kubelet stopped, wrong flag in `/var/lib/kubelet/kubeadm-flags.env`, bad cert path. (Frequently reported — Reddit, DEV.to, multiple blogs)
+- **"Drain worker02, ignore DaemonSets, mark unschedulable. After maintenance, uncordon."** (Multiple reports)
+- **"Fix kubelet — wrong flag in config file or commented-out apiVersion."** (Reported by @dilancs, Medium 2025)
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Fix a NotReady node end-to-end (kubelet stopped + bad config) in under 5 minutes without docs
+- [ ] Run `systemctl status kubelet` → `journalctl -u kubelet` → identify error → fix → restart from muscle memory
+- [ ] Drain and uncordon a node with correct flags (`--ignore-daemonsets --delete-emptydir-data`) from memory
+
 ## Troubleshoot cluster components
 
 ### Exam-Allowed Docs
@@ -52,6 +68,22 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"kube-scheduler is not running — fix it."** Bad image name or invalid flag in `/etc/kubernetes/manifests/kube-scheduler.yaml`. (Multiple reports)
+- **"Fix bad flag at bottom of kube-apiserver.yaml."** Diagnosed via `crictl ps -a` then `crictl logs <id>`. (Kevin Morris, corroborated by @dilancs)
+- **"Fix bad etcd endpoint or cert path in apiserver manifest."** Apiserver shows "connection refused". (Multiple reports)
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Given a broken control plane component, identify WHICH component and WHAT's wrong within 3 minutes using `crictl` + `journalctl` alone
+- [ ] Know all 4 static pod manifest files in `/etc/kubernetes/manifests/` from memory
+- [ ] Distinguish between YAML parse errors (no container spawns → check kubelet logs) vs runtime errors (container crashes → check `crictl logs`)
+
 ## Monitor cluster and application resource usage
 
 ### Exam-Allowed Docs
@@ -72,6 +104,20 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 - Understand resource requests vs limits and how they affect scheduling and OOMKill behavior.
 
 ---
+
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Find the pod consuming the most memory across all namespaces. Write its name to `/opt/high-mem-pod.txt`."** (techiescamp guide, confirmed in Reddit threads)
+- **"Find top 3 CPU-consuming pods."** One-liner: `kubectl top pods -A --sort-by=cpu --no-headers | head -3`. (Multiple reports)
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Write the `kubectl top pods -A --sort-by=cpu` + file redirect command from memory in under 30 seconds
+- [ ] Know that `kubectl top` requires metrics-server to be running
 
 ## Manage and evaluate container output streams
 
@@ -96,6 +142,22 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Pod multi-app has containers app and sidecar. Get last 100 lines of app container logs including previous restart."** `kubectl logs multi-app -c app --previous --tail=100`. (techiescamp Q32)
+- **"Pod in CrashLoopBackOff — identify why from logs and fix."** Check exit codes: 1=app error, 137=OOMKilled. (Universally reported)
+- **"Debug a distroless pod using ephemeral container."** `kubectl debug -it <pod> --image=busybox --target=<container>`. (Multiple reports)
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Given a CrashLoopBackOff pod, extract previous logs, identify the exit code, and state the root cause within 2 minutes
+- [ ] Use `-c <container>`, `--previous`, `--tail=N` flags from memory
+- [ ] Launch an ephemeral debug container with `kubectl debug` without looking at docs
+
 ## Troubleshoot services and networking
 
 ### Exam-Allowed Docs
@@ -116,3 +178,20 @@ The heaviest domain on the CKA exam. Candidates consistently report this as the 
 - Common gotcha: Service `targetPort` doesn't match the container's actual listening port.
 - kube-proxy issues affect all services. Check its ConfigMap: `kubectl -n kube-system get cm kube-proxy -o yaml`.
 - NetworkPolicy can silently block traffic. If a pod can't reach a service, check `kubectl get netpol -n <ns>`.
+
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Service backend-svc has no endpoints. Pods running but traffic not reaching them. Fix."** Selector/label mismatch. (Multiple candidates)
+- **"Pod cannot resolve my-service.production.svc.cluster.local — diagnose."** CoreDNS issue. (techiescamp Q22)
+- **"Pod stuck in Pending — investigate and fix."** Check taints, affinity, resources, PVC bindings. (Universally reported)
+- **"Fix ImagePullBackOff — correct the image reference."** (Universally reported)
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Given a Service with no endpoints, identify and fix the selector mismatch in under 3 minutes
+- [ ] Debug DNS: verify CoreDNS pods → `nslookup` from debug pod → check ConfigMap
+- [ ] Recognize Pending (scheduling), ImagePullBackOff (image), CrashLoopBackOff (app) at a glance

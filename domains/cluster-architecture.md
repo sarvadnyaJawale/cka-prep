@@ -29,6 +29,22 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Create ServiceAccount ci-runner in ns dev, create Role pod-reader allowing get/list/watch on pods, bind via RoleBinding."** (~6% weight per ExamCert. Multiple candidates)
+- **"Create ClusterRole and ClusterRoleBinding for cross-namespace access."** Verify with `kubectl auth can-i`. (Multiple reports)
+- **Gotcha: ClusterRole + RoleBinding = namespace-scoped grant** (not cluster-wide). Candidates report getting caught by this.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Create Role + RoleBinding + ServiceAccount imperatively in under 3 minutes from memory
+- [ ] Verify with `kubectl auth can-i --as=system:serviceaccount:ns:sa` without docs
+- [ ] Explain the difference between ClusterRole+ClusterRoleBinding vs ClusterRole+RoleBinding
+
 ## Prepare underlying infrastructure for installing a Kubernetes cluster
 
 ### Exam-Allowed Docs
@@ -47,6 +63,19 @@
 - Know the `kubeadm init` prerequisites: `br_netfilter` module loaded, `net.bridge.bridge-nf-call-iptables = 1`.
 
 ---
+
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- Not a standalone question — embedded in kubeadm init tasks as pre-steps. Candidates report needing to disable swap, load kernel modules (`br_netfilter`, `overlay`), set sysctl params before `kubeadm init`.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] List the 4 prerequisite steps (swap off, kernel modules, sysctl, container runtime) without docs
+- [ ] Run `swapoff -a`, `modprobe br_netfilter`, and sysctl commands from memory
 
 ## Create and manage Kubernetes clusters using kubeadm
 
@@ -67,6 +96,24 @@
 - Bookmark the `kubeadm init` reference page — it has the exact flags you'll need.
 
 ---
+
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Bootstrap a cluster using kubeadm init with config file."** (Multiple candidates)
+- **"Join a worker node using kubeadm join with token."** (Multiple reports)
+- **"Inspect certificate expiry using openssl x509."** (Reported by @dilancs)
+- One candidate: "I must have installed kubeadm clusters a hundred times."
+- **etcd backup/restore** (~8% of exam): "Take snapshot using `etcdctl snapshot save` with TLS flags (`--cacert --cert --key`), restore to `/var/lib/etcd-restore`." Multiple candidates call this the single most important task to memorize.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Complete `kubeadm init` + join a worker in under 10 minutes on a fresh VM
+- [ ] Run `etcdctl snapshot save` and `etcdctl snapshot restore` with all 3 TLS flags from memory
+- [ ] One candidate: "Practice etcd backup/restore until you can do it in your sleep" 
 
 ## Manage the lifecycle of Kubernetes clusters
 
@@ -102,6 +149,21 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Upgrade control-plane from v1.29 to v1.30 using kubeadm."** (~6% weight) Full sequence: drain → `kubeadm upgrade plan` → `kubeadm upgrade apply` → upgrade kubelet/kubectl → uncordon. (ExamCert, CertLabs, techiescamp)
+- Must include `apt-mark unhold/hold` for kubelet and kubectl packages.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Complete the full control-plane upgrade sequence from memory including apt commands
+- [ ] Know the correct drain flags: `--ignore-daemonsets --delete-emptydir-data`
+- [ ] Upgrade kubelet on a worker node (drain → apt upgrade → restart kubelet → uncordon)
+
 ## Implement and configure a highly-available control plane
 
 ### Exam-Allowed Docs
@@ -120,6 +182,21 @@
 - Know how to join additional control plane nodes: `kubeadm join ... --control-plane --certificate-key <key>`.
 
 ---
+
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- No standalone task reported. Appears as troubleshooting context — broken kube-apiserver/scheduler static pods with hostPath mismatches.
+- **etcd restore with changed data-dir** requires updating the static pod manifest's `hostPath.path` to match.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Explain stacked vs external etcd topology
+- [ ] List all files in `/etc/kubernetes/manifests/` and what each controls
+- [ ] After etcd restore with new data-dir, update the etcd static pod manifest to point to the new path
 
 ## Use Helm and Kustomize to install cluster components
 
@@ -144,6 +221,22 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Apply Kustomize overlay using `kubectl apply -k ./overlays/dev`."** (CertLabs, 1 task reported)
+- **Helm: install a chart, upgrade a release, rollback.** Candidates note Helm/Kustomize is new post-Feb 2025 curriculum.
+- **Gotcha:** `kubectl apply -k <dir>` takes a directory, not a file. `kustomize.io` docs are NOT exam-allowed — only the kubernetes.io Kustomize page.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Run `helm install myrelease bitnami/nginx`, `helm upgrade`, `helm rollback` from memory
+- [ ] Run `kubectl apply -k .` and know it takes a directory
+- [ ] Know which docs are exam-allowed (kubernetes.io Kustomize page, NOT kustomize.io)
+
 ## Understand extension interfaces (CNI, CSI, CRI, etc.)
 
 ### Exam-Allowed Docs
@@ -165,6 +258,22 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Install CNI plugin (Calico via Tigera Operator) on a fresh cluster."** (Multiple reports)
+- **`ls /etc/cni/net.d/` to identify installed CNI plugin.** (Reported task)
+- **Gotcha: Flannel does NOT support NetworkPolicy.** If your cluster uses Flannel, NetworkPolicy questions are unanswerable.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Install Calico CNI on a fresh cluster from a URL
+- [ ] Verify CNI is working: `kubectl get nodes` shows Ready + pods in `kube-system` running
+- [ ] Know CNI config directory: `/etc/cni/net.d/`
+
 ## Understand CRDs, install and configure operators
 
 ### Exam-Allowed Docs
@@ -183,3 +292,19 @@
 - Know how to create a CRD YAML and apply it, then create a custom resource instance.
 - Understand that an Operator = CRD + custom controller.
 - Practice: `kubectl get crd`, `kubectl describe crd <name>`, `kubectl get <custom-resource>`.
+
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **`kubectl get crd`, `kubectl describe crd <name>`, create/delete a CRD instance.** Post-Nov 2024 curriculum addition — fewer candidate reports available.
+- **Remove annotations from a CRD resource.** (Reported task)
+- Understand operator pattern: CRD + controller working together.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] `kubectl get crd` → find a CRD → create/delete an instance of it
+- [ ] Use `kubectl explain <custom-resource>` to discover a CRD's fields
+- [ ] Know what an operator is: CRD (the "what") + controller (the "how")

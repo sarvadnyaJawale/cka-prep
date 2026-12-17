@@ -21,6 +21,20 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- Typically tested implicitly through Service and NetworkPolicy tasks rather than standalone.
+- Understand: every Pod gets a unique IP, Pods can reach each other directly (flat network, no NAT).
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Explain Pod-to-Pod communication without NAT in one sentence
+- [ ] Know that CNI plugin implements the flat network — without it, nodes stay NotReady
+
 ## Define and enforce Network Policies
 
 ### Exam-Allowed Docs
@@ -44,6 +58,23 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Create NetworkPolicy backend-allow-frontend: allow ingress only from pods labeled role=frontend in namespace webapp to pods labeled role=backend."** (Shoeb, 2026 — Medium)
+- **"Create default-deny NetworkPolicy in namespace secure."** (techiescamp Q19)
+- **DNS egress gotcha: egress policy MUST allow UDP port 53 or DNS resolution breaks.** (techwithmohamed, multiple reports)
+- One candidate: "wasted 20 minutes on NetworkPolicy syntax and missed pass mark by 4%." 
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Write a NetworkPolicy with `namespaceSelector` + `podSelector` ingress rule from memory
+- [ ] Write a default-deny ingress policy from memory
+- [ ] Know to allow DNS (UDP 53) on egress policies — forgetting this breaks all name resolution
+
 ## Use ClusterIP, NodePort, LoadBalancer service types and endpoints
 
 ### Exam-Allowed Docs
@@ -66,6 +97,21 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Expose Deployment frontend as ClusterIP on port 80, targetPort 8080."** `kubectl expose deployment frontend --port=80 --target-port=8080 --type=ClusterIP`. (Ahmed Zidan)
+- **"Create NodePort service api-nodeport on port 8080, nodePort 30080."** (techiescamp Q18)
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] `kubectl expose` with all three service types from memory
+- [ ] Know the port trinity: `port` (Service), `targetPort` (container), `nodePort` (node)
+- [ ] Debug a Service with no endpoints: check `kubectl get endpoints` → compare selectors to pod labels
+
 ## Use the Gateway API to manage Ingress traffic
 
 ### Exam-Allowed Docs
@@ -87,6 +133,22 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Route traffic for two URL paths to two different backend services using HTTPRoute."** (Sailor.sh: "expect 3-5 Gateway API questions")
+- **"Create GatewayClass and Gateway resources."** (2025 curriculum addition)
+- Candidates report being underprepared for Gateway API — it's new and unfamiliar.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Write an HTTPRoute with path-based routing from memory
+- [ ] Know the resource chain: GatewayClass → Gateway → HTTPRoute
+- [ ] Reference `gateway-api.sigs.k8s.io` docs — these are exam-allowed. Bookmark them.
+
 ## Know how to use Ingress controllers and Ingress resources
 
 ### Exam-Allowed Docs
@@ -107,6 +169,22 @@
 
 ---
 
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Create Ingress app-ingress routing to api-svc:80."** (techiescamp Q21)
+- **Path-based and host-based Ingress routing.** (Multiple sources)
+- Ingress remains on the exam alongside Gateway API. Both may appear.
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Write an Ingress with two path rules without docs
+- [ ] Know `ingressClassName` replaces the deprecated annotation
+- [ ] Know the difference: Ingress (L7, host/path routing) vs Gateway API (more flexible, role separation)
+
 ## Understand and use CoreDNS
 
 ### Exam-Allowed Docs
@@ -126,3 +204,18 @@
 - Know the DNS record format: `<service>.<namespace>.svc.cluster.local`.
 - CoreDNS runs as a Deployment in `kube-system` — check its ConfigMap (`kubectl -n kube-system get cm coredns -o yaml`) for Corefile configuration.
 - Candidates report tasks involving custom DNS entries and verifying service discovery across namespaces.
+
+
+### PYQs (Candidate-Reported)
+
+> Real tasks reported by candidates. Patterns repeat across sittings.
+
+- **"Diagnose why a pod cannot resolve a service name."** Check CoreDNS pods → pod's `/etc/resolv.conf` → NetworkPolicies blocking port 53. (ExamCert, Sailor.sh)
+- **"Verify DNS using nslookup from a dnsutils pod."** `kubectl run dnsutils --image=registry.k8s.io/e2e-test-images/agnhost:2.39 -- nslookup kubernetes.default`. (Multiple sources)
+
+### Readiness Gate
+
+You are ready to move on when you can:
+- [ ] Run the dnsutils nslookup command from memory
+- [ ] Know CoreDNS runs as Deployment in `kube-system`, config in ConfigMap `coredns`
+- [ ] Debug DNS: check CoreDNS pods running → check `/etc/resolv.conf` → check NetworkPolicies
