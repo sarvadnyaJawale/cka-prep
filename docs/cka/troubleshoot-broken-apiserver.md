@@ -71,21 +71,40 @@ kubectl get nodes
 | etcd data dir | `/var/lib/etcd` |
 | etcd certs | `/etc/kubernetes/pki/etcd/` |
 
-## Exam Speed Approach (~3 minutes)
+## Decision Tree
+
+```
+kubectl fails "connection refused"
+  → SSH into control plane
+    → sudo crictl ps -a | grep apiserver
+      → Container restarting/exited?
+        → crictl logs → read the error
+          → "etcd" error      → fix --etcd-servers in manifest
+          → "cert" error      → fix cert path in manifest
+          → "bind" error      → fix --secure-port or --bind-address
+      → Container not found?
+        → check manifest exists: ls /etc/kubernetes/manifests/kube-apiserver.yaml
+        → check manifest YAML syntax: cat the file, look for typos
+```
+
+## Exam Speed Approach (~2 minutes)
 
 ```bash
-# 1. SSH in, check apiserver with crictl (30s)
-sudo crictl pods --name kube-apiserver
+# 1. SSH into control plane (10s)
+ssh cp1
+
+# 2. crictl — see what's wrong (30s)
+sudo crictl ps -a | grep apiserver
 sudo crictl logs $(sudo crictl ps -a --name kube-apiserver -q | head -1)
+# Log shows exact error, e.g.:
+# "dial tcp 127.0.0.1:9999: connection refused" → etcd-servers port wrong
 
-# 2. Read the error — it tells you exactly what's wrong (15s)
-# e.g., "dial tcp 127.0.0.1:9999: connect: connection refused"
-
-# 3. Fix the manifest (60s)
+# 3. Fix the manifest (30s)
 sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
-# Search for the wrong value, fix it
+# /<search-term> to find bad value, fix it, :wq
 
 # 4. Wait + verify (30s)
+# Kubelet auto-detects manifest change — no restart needed
 sleep 15 && kubectl get nodes
 ```
 
