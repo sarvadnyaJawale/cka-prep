@@ -121,6 +121,27 @@ kubectl get nodes
 # Wait for CNI pod to schedule — node goes Ready
 ```
 
+## Cert Rotation Auto-Heal Trick
+
+If `kubelet.conf` has corrupted `client-certificate-data` but the cert file at
+`/var/lib/kubelet/pki/kubelet-client-current.pem` is valid:
+
+```bash
+# Ensure rotateCertificates is enabled
+grep rotateCertificates /var/lib/kubelet/config.yaml
+# Should show: rotateCertificates: true
+
+# If the .pem symlink was renamed, restore it
+sudo mv /var/lib/kubelet/pki/kubelet-client-current.pem.bak \
+       /var/lib/kubelet/pki/kubelet-client-current.pem
+
+# Restart — kubelet switches from embedded cert to file-based cert
+sudo systemctl restart kubelet
+```
+
+This avoids a full `kubeadm reset + join` when only the embedded cert data is corrupted
+but the actual cert file on disk is intact.
+
 ## Exam Gotchas
 
 1. **Always `daemon-reload` after editing systemd files** — without it, kubelet restart uses the old config
@@ -129,3 +150,4 @@ kubectl get nodes
 4. **Check containerd before CNI** — takes 5 seconds, rules out the runtime
 5. **`crictl` when kubectl is dead** — if API server is down, kubectl won't work
 6. **Don't reboot** — exam explicitly says fix without reboot
+7. **`rotateCertificates: true` is your safety net** — if the cert file exists on disk, kubelet uses it even if kubelet.conf is damaged
