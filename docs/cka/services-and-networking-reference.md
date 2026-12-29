@@ -205,6 +205,99 @@ kubectl describe ingress web-ingress -n <ns>   # check backends show endpoints
 
 ---
 
+## CoreDNS Troubleshooting
+
+### CoreDNS Architecture
+```
+Pod DNS query
+  → /etc/resolv.conf (nameserver 10.96.0.10)
+    → kube-dns Service (ClusterIP 10.96.0.10, selector: k8s-app=kube-dns)
+      → CoreDNS Pods (Deployment in kube-system, 2 replicas default)
+        → Corefile (ConfigMap: coredns in kube-system)
+          → kubernetes plugin: resolves cluster.local zone
+          → forward plugin: external queries → /etc/resolv.conf (node's DNS)
+```
+
+### Corefile — The 3 Critical Lines
+```
+.:53 {
+    kubernetes cluster.local in-addr.arpa ip6.arpa {  # ← Zone MUST be cluster.local
+       pods insecure
+       fallthrough in-addr.arpa ip6.arpa
+       ttl 30
+    }
+    forward . /etc/resolv.conf {    # ← External DNS upstream (node's resolv.conf)
+       max_concurrent 1000
+    }
+}
+```
+
+| Line | What it does | If wrong |
+|------|-------------|----------|
+| `kubernetes cluster.local` | CoreDNS resolves `*.svc.cluster.local` queries internally | Internal service DNS fails — `nslookup kubernetes.default` returns NXDOMAIN |
+| `forward . /etc/resolv.conf` | External DNS queries (google.com) forwarded to node's upstream | External DNS fails — can't resolve anything outside cluster |
+| `health` / `ready` | Liveness/readiness probes on `:8080` and `:8181` | CoreDNS pods restart or show NotReady |
+
+### Exam Troubleshooting Decision Tree
+```
+"DNS not resolving"
+  1. kubectl get pods -n kube-system -l k8s-app=kube-dns
+     → Pods not running?
+       → kubectl describe pod <coredns-pod> -n kube-system
+       → Check events, image pull, crashloop reason
+     → Pods running but DNS fails?
+       → Step 2
+
+  2. kubectl get svc kube-dns -n kube-system -o yaml
+     → Check selector: must be k8s-app: kube-dns
+     → Check clusterIP: should be 10.96.0.10
+     → kubectl get endpoints kube-dns -n kube-system
+       → Empty endpoints? Selector mismatch — fix it
+       → Endpoints present? → Step 3
+
+  3. kubectl get configmap coredns -n kube-system -o yaml
+     → Check "kubernetes" zone: must be cluster.local
+     → Check "forward" upstream: must be /etc/resolv.conf (or valid DNS IP)
+     → Fix ConfigMap → restart: kubectl rollout restart deploy coredns -n kube-system
+```
+
+### CoreDNS Exam Speed (~90 seconds)
+```bash
+# 1. Check pods (5s)
+kubectl get pods -n kube-system -l k8s-app=kube-dns
+
+# 2. Check service selector + endpoints (10s)
+kubectl get svc kube-dns -n kube-system -o jsonpath='{.spec.selector}'
+kubectl get endpoints kube-dns -n kube-system
+
+# 3. Check Corefile (15s)
+kubectl get configmap coredns -n kube-system -o jsonpath='{.data.Corefile}'
+
+# 4. Fix ConfigMap if needed (45s)
+kubectl edit configmap coredns -n kube-system
+
+# 5. Restart CoreDNS (5s)
+kubectl rollout restart deployment coredns -n kube-system
+
+# 6. Verify (10s)
+kubectl run dns-test --rm -it --restart=Never --image=busybox -- nslookup kubernetes.default.svc.cluster.local
+```
+
+### CoreDNS Gotchas
+1. **Editing ConfigMap doesn't restart pods** — CoreDNS has `reload` plugin (auto-reloads in ~30s), but `kubectl rollout restart` is faster and more reliable in exam
+2. **`kube-dns` service name** — the service is called `kube-dns` (not `coredns`) for backwards compatibility
+3. **Default replicas = 2** — if you see only 1 CoreDNS pod, someone scaled it down. Restore with `kubectl scale deploy coredns -n kube-system --replicas=2`
+4. **Service selector mismatch** — `kube-dns` service selector must match CoreDNS pod labels (`k8s-app: kube-dns`). A wrong selector = empty endpoints = DNS blackhole
+5. **`forward . /etc/resolv.conf`** — this is the node's resolv.conf mounted into the CoreDNS pod. Changing it to a bad IP (like `192.0.2.1`) breaks external DNS but NOT internal `cluster.local` resolution
+6. **`kubernetes cluster.local`** — changing `cluster.local` to anything else breaks ALL internal service resolution
+
+### CoreDNS Reference Links
+- [Debugging DNS Resolution](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/) — kubernetes.io (exam-accessible)
+- [Customizing DNS Service](https://kubernetes.io/docs/tasks/administer-cluster/dns-custom-nameservers/) — CoreDNS ConfigMap customization
+- [CoreDNS Manual](https://coredns.io/manual/toc/) — plugin reference (not on kubernetes.io but useful for learning)
+
+---
+
 ## Quick Decision: Which Service Type?
 
 | Need | Use |
