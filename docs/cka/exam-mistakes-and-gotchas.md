@@ -1,0 +1,124 @@
+# CKA Exam — Mistakes Made During Practice & Gotchas to Review
+
+## Practice Stats: 23/23 scenarios, 3 hints, 1 assist
+
+---
+
+## Mistakes I Made (Fix Before Exam)
+
+### 1. Kustomize `resources` Points to DIRECTORY, Not Files
+**Scenario 13 — needed hint**
+```yaml
+# WRONG — caused "file is not in or below" error
+resources:
+  - ../../base/deployment.yaml
+
+# CORRECT — point to the base directory
+resources:
+  - ../../base
+```
+Kustomize resolves resources from a directory containing its own kustomization.yaml.
+
+### 2. CRDs Require YAML — No Imperative kubectl create
+**Scenario 14 — needed hint**
+There is no `kubectl create customresourcedefinition` command. CRDs must be written as YAML and applied with `kubectl apply -f`. Use `kubectl explain <crd-resource>` after the CRD is installed to discover its fields.
+
+### 3. Ingress Path Typo — Copy-Paste Error
+**Scenario 17 — first attempt**
+Both paths were set to `/app` instead of `/app` and `/api`. Copy-paste in the exam terminal is `Ctrl+Shift+C/V` — slow down and verify each path after pasting.
+
+### 4. Ingress pathType: Exact vs Prefix
+**Scenario 17 — second attempt**
+```yaml
+# WRONG — /app/dashboard returns 404
+pathType: Exact
+
+# CORRECT — /app/anything routes correctly
+pathType: Prefix
+```
+pathType is almost always `Prefix` on the exam. `Exact` matches only the literal path.
+
+### 5. CoreDNS — Edited ConfigMap But Didn't Restart
+**Scenario 18 — needed assist**
+Fixing the Corefile in the `coredns` ConfigMap is not enough — CoreDNS pods must be restarted:
+```bash
+kubectl rollout restart deployment coredns -n kube-system
+```
+The `reload` plugin auto-reloads in ~30s, but `rollout restart` is faster and more reliable in exam.
+
+### 6. PVC Fix Direction — Read the Constraint
+**Scenario 20 — exam note**
+Task said "do NOT modify the PVC — fix the PV side." I deleted and recreated the PVC instead. In the exam, read the constraint carefully — if it says don't touch the PVC, delete the PV and recreate it with the matching storageClassName.
+
+### 7. nodeSelector Evaluated Before Tolerations
+**Scenario 23 — needed hint**
+Added toleration to the Deployment but pod was still Pending. Forgot to label the node with `disk=ssd`. The scheduler checks nodeSelector FIRST — if no node matches the selector, tolerations are never evaluated.
+```bash
+# Fix: label the node
+kubectl label node worker2 disk=ssd
+# THEN the toleration takes effect
+```
+
+### 8. Fix ONE Thing at a Time
+**Scenario 6 (etcd) — needed hint**
+Over-corrected by editing both `etcd.yaml` AND `kube-apiserver.yaml` and changing a flag that wasn't broken. Every unnecessary edit risks introducing a new break. Exam rule: read error → fix ONLY that value → verify → repeat.
+
+---
+
+## Gotchas to Remember (From Practice + Candidate Reports)
+
+### Networking
+| Gotcha | Rule |
+|--------|------|
+| NetworkPolicy `policyTypes: [Egress]` breaks DNS | Only add Egress when the question asks for it |
+| NetworkPolicy AND vs OR | Two entries in `from:[]` = OR. Keys in same entry = AND |
+| `kubectl expose` is fastest for Services | Always use `--restart=Never` for test pods |
+| Cross-namespace DNS needs `<svc>.<ns>` | Same-namespace uses just `<svc>` due to search domains |
+| kube-dns service selector = `k8s-app: kube-dns` | Wrong selector = empty endpoints = DNS blackhole |
+| `forward . /etc/resolv.conf` = external DNS only | Changing it doesn't break internal `cluster.local` resolution |
+| `kubernetes cluster.local` = internal DNS | Changing `cluster.local` breaks ALL internal service resolution |
+
+### Storage
+| Gotcha | Rule |
+|--------|------|
+| PV/PVC storageClassName, accessModes are immutable | Must delete and recreate to change |
+| PVC Pending with WaitForFirstConsumer is normal | Deploy a pod that uses the PVC to trigger binding |
+| `storageclass.kubernetes.io/is-default-class: "true"` | Only ONE StorageClass should be default — unset old one first |
+| No `kubectl create storageclass` | Must write YAML manually |
+
+### Scheduling
+| Gotcha | Rule |
+|--------|------|
+| nodeSelector evaluates before tolerations | Label the node first, then worry about taints |
+| `kubectl taint nodes <node> key-` | Trailing `-` removes the taint |
+| control-plane taint | `node-role.kubernetes.io/control-plane:NoSchedule` — always in error messages, ignore it |
+
+### Control Plane
+| Gotcha | Rule |
+|--------|------|
+| etcd liveness probe targets `127.0.0.1:2381` | `--listen-metrics-urls` MUST include `http://127.0.0.1:2381` |
+| Static pod manifests in `/etc/kubernetes/manifests/` | kubelet watches this directory — edit file, wait ~30s for pod recreation |
+| kubelet config at `/var/lib/kubelet/config.yaml` | After editing: `systemctl daemon-reload && systemctl restart kubelet` |
+| Copying kubelet config between nodes doesn't work | Config contains node-specific fields (hostname, IP) |
+
+### General Exam
+| Gotcha | Rule |
+|--------|------|
+| `kubectl config use-context` on EVERY question | Each question may use a different cluster |
+| Always check required namespace | Resources land in `default` if you forget `-n <ns>` |
+| 7 min max per question | Flag hard ones, come back after easy wins |
+| `Ctrl+Shift+C/V` for copy-paste | NOT `Ctrl+C/V` — wastes time if you fumble it |
+| `--dry-run=client -o yaml` | Fastest way to generate YAML templates |
+| Verify every answer before moving on | `kubectl get`, `kubectl auth can-i`, `wget`, `kubectl exec` |
+
+---
+
+## Pre-Exam Checklist (Review Night Before)
+
+1. Re-read this gotchas doc
+2. Practice `kubectl create` imperative commands for all resource types
+3. Verify browser bookmarks are set (kubectl cheat sheet, kubeadm upgrade, etcd backup, NetworkPolicy, StorageClass)
+4. Practice `Ctrl+Shift+C/V` copy-paste
+5. Practice `kubectl config use-context` switching
+6. Sleep 7-8 hours
+7. Start PSI check-in 30 minutes early
