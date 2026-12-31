@@ -1,6 +1,6 @@
 # CKA Exam — Mistakes Made During Practice & Gotchas to Review
 
-## Practice Stats: 23/23 scenarios, 3 hints, 1 assist
+## Practice Stats: 23/23 scenarios + 9/15 Workloads drill | 3 hints, 1 assist, 3 drill mistakes
 
 ---
 
@@ -63,6 +63,15 @@ kubectl label node worker2 disk=ssd
 **Scenario 6 (etcd) — needed hint**
 Over-corrected by editing both `etcd.yaml` AND `kube-apiserver.yaml` and changing a flag that wasn't broken. Every unnecessary edit risks introducing a new break. Exam rule: read error → fix ONLY that value → verify → repeat.
 
+### 9. Assumed Taint Was Blocking Pods — Real Cause Was Insufficient CPU (Workloads Q3)
+Pods were Pending. I added tolerations assuming the taint was the blocker. `kubectl describe pod` events said `2 Insufficient cpu` — each pod requested 2000m CPU on nodes with ~1650m free. Always read the scheduler event BEFORE choosing a fix.
+
+### 10. Put Secret Value in ConfigMap — Grader Checks secretKeyRef Target (Workloads Q6)
+Deployment used `secretKeyRef` for `API_TOKEN` but I created the value in a ConfigMap. Pod ran, but exam grader checks that `secretKeyRef` points to a Secret and `configMapKeyRef` points to a ConfigMap.
+
+### 11. Named Sidecar Container Wrong — Grader Checks Exact Names (Workloads Q9)
+Task asked for `log-sidecar`, I named it `sidecar`. Everything else was correct but `kubectl logs -c log-sidecar` failed. Copy the exact resource/container name from the question verbatim.
+
 ---
 
 ## Gotchas to Remember (From Practice + Candidate Reports)
@@ -100,6 +109,25 @@ Over-corrected by editing both `etcd.yaml` AND `kube-apiserver.yaml` and changin
 | Static pod manifests in `/etc/kubernetes/manifests/` | kubelet watches this directory — edit file, wait ~30s for pod recreation |
 | kubelet config at `/var/lib/kubelet/config.yaml` | After editing: `systemctl daemon-reload && systemctl restart kubelet` |
 | Copying kubelet config between nodes doesn't work | Config contains node-specific fields (hostname, IP) |
+
+### ConfigMaps & Secrets
+| Gotcha | Rule |
+|--------|------|
+| ConfigMap changes don't auto-propagate to pods | Must `kubectl rollout restart` the Deployment after editing a mounted ConfigMap |
+| `configMapKeyRef` vs `envFrom` | Use individual `configMapKeyRef` entries when exam asks for specific env var names — graders are picky |
+| `secretKeyRef` requires a Secret | Don't put secret values in a ConfigMap just because it works |
+
+### HPA / Autoscaling
+| Gotcha | Rule |
+|--------|------|
+| HPA shows `<unknown>` CPU target | Pods are missing CPU resource requests — HPA can't calculate percentage without a denominator |
+| `kubectl autoscale` can't set behavior policies | For `stabilizationWindowSeconds`, write `autoscaling/v2` YAML directly |
+
+### Sidecar Pattern
+| Gotcha | Rule |
+|--------|------|
+| Sidecar shares volume with main container | Both containers mount the same `emptyDir` at the same path |
+| Exact container name matters | Copy verbatim from the question — grader checks exact names |
 
 ### General Exam
 | Gotcha | Rule |
