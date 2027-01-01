@@ -1,6 +1,6 @@
 # CKA Exam — Mistakes Made During Practice & Gotchas to Review
 
-## Practice Stats: 23/23 scenarios + 15/15 Workloads drill | 3 hints, 1 assist, 4 drill mistakes
+## Practice Stats: 23/23 scenarios + 15/15 Workloads drill + 18/18 Services & Networking drill | 3 hints, 1 assist, 4 Workloads mistakes, 4 S&N mistakes
 
 ---
 
@@ -75,6 +75,18 @@ Task asked for `log-sidecar`, I named it `sidecar`. Everything else was correct 
 ### 12. Container Name ≠ Resource Name — Recurring Pattern (Workloads Q11, Q12)
 In Q11, task asked for container `processor` but I named it `data-processor` (same as the Job name). In Q12, task asked for container `backup` but I named it `db-backup` (same as the CronJob name). `kubectl create job/cronjob` defaults the container name to the resource name — always check and rename if the question specifies a different container name.
 
+### 13. YAML Colon Trap — `- from` vs `- from:` (S&N Q5)
+NetworkPolicy YAML had `- from` without a colon. YAML treats `from` as a scalar, so the next line's `- namespaceSelector:` becomes invalid. Always put a colon after mapping keys.
+
+### 14. Service Named Wrong 3 Times (S&N Q7)
+Task asked for `httpd-svc`. Created `web-services`, then `web-service`, then finally `httpd-svc`. `kubectl expose` defaults service name to deployment name — use `--name=httpd-svc` flag.
+
+### 15. HTTPRoute Name Typo (S&N Q11)
+Task asked for `shop-route`, created `stop-route`. Simple typo — the 5th naming error across all drills.
+
+### 16. Over-edited CoreDNS Corefile (S&N Q17)
+Removed `forward . /etc/resolv.conf` while fixing an invalid plugin line. Should only remove the broken line. Use `kubectl edit` and search for the error — don't export and rewrite the whole file.
+
 ---
 
 ## Gotchas to Remember (From Practice + Candidate Reports)
@@ -131,6 +143,42 @@ In Q11, task asked for container `processor` but I named it `data-processor` (sa
 |--------|------|
 | Sidecar shares volume with main container | Both containers mount the same `emptyDir` at the same path |
 | Exact container name matters | Copy verbatim from the question — grader checks exact names |
+
+### NetworkPolicy (S&N Drill)
+| Gotcha | Rule |
+|--------|------|
+| NP ports match **container port**, not Service port | Service translates 6379→80, but NP must say `port: 80` |
+| Default-deny = `podSelector: {}` + `policyTypes: [Ingress]` | Empty podSelector matches ALL pods |
+| `namespaceSelector` needs namespace labels | Label the namespace first |
+| YAML colon on mapping keys | `- from:` NOT `- from` — missing colon = parse error |
+
+### Service Types (S&N Drill)
+| Gotcha | Rule |
+|--------|------|
+| `kubectl expose` defaults name to deployment name | Use `--name=` flag for custom names |
+| `kubectl expose --type=NodePort` can't set nodePort | Need YAML for specific port |
+| No endpoints = selector mismatch | Compare pod labels with svc selector |
+
+### Gateway API (S&N Drill)
+| Gotcha | Rule |
+|--------|------|
+| `parentRefs.name` must match exact Gateway name | Typo = route doesn't attach |
+| `hostnames` must match Gateway listener hostname | Mismatched hostname = route ignored |
+| `backendRefs` must match exact Service name and port | Port = Service port, not container port |
+
+### Ingress (S&N Drill)
+| Gotcha | Rule |
+|--------|------|
+| `ingressClassName` must match available IngressClass | `kubectl get ingressclass` to check |
+| Test with `curl -H "Host: hostname" http://<ingress-IP>/` | Fake hostnames don't resolve via DNS |
+| TLS Secret: `kubectl create secret tls` | Fastest way to create TLS secrets |
+
+### CoreDNS (S&N Drill)
+| Gotcha | Rule |
+|--------|------|
+| `kubectl edit configmap coredns -n kube-system` | Fastest fix — don't export→edit→apply |
+| `hosts` plugin needs `fallthrough` | Without it, non-matching queries return NXDOMAIN |
+| Only remove the broken line in Corefile | Don't remove `forward` plugin unless it's the problem |
 
 ### General Exam
 | Gotcha | Rule |
