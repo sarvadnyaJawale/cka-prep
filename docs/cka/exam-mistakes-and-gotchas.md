@@ -1,6 +1,6 @@
 # CKA Exam — Mistakes Made During Practice & Gotchas to Review
 
-## Practice Stats: 23/23 scenarios + 15/15 Workloads drill + 18/18 Services & Networking drill | 3 hints, 1 assist, 4 Workloads mistakes, 4 S&N mistakes
+## Practice Stats: 23/23 scenarios + 15/15 Workloads drill + 18/18 S&N drill + 12/12 Troubleshooting drill | 3 hints, 1 assist, 4 Workloads mistakes, 4 S&N mistakes, 3 Troubleshooting mistakes
 
 ---
 
@@ -86,6 +86,15 @@ Task asked for `shop-route`, created `stop-route`. Simple typo — the 5th namin
 
 ### 16. Over-edited CoreDNS Corefile (S&N Q17)
 Removed `forward . /etc/resolv.conf` while fixing an invalid plugin line. Should only remove the broken line. Use `kubectl edit` and search for the error — don't export and rewrite the whole file.
+
+### 17. kubelet Restarted but Not Enabled (Troubleshooting Q1)
+Used `systemctl restart kubelet` but forgot `systemctl enable kubelet`. Fix won't persist across reboot. Use `systemctl enable --now kubelet` — one command for both start and persist.
+
+### 18. Wrong Filename — high-memory-node.txt vs high-mem-node.txt (Troubleshooting Q5)
+Wrote answer to `high-memory-node.txt` instead of the required `high-mem-node.txt`. This is the 6th naming error across all drills. **Copy-paste filenames from the question — never type from memory.**
+
+### 19. Wrote All Log Lines Instead of Last Line Only (Troubleshooting Q7)
+Task said "write the last line" but wrote all 4 lines to the file. Use `| tail -1` or `--tail=1` to extract exactly what's asked. Read task requirements carefully.
 
 ---
 
@@ -179,6 +188,34 @@ Removed `forward . /etc/resolv.conf` while fixing an invalid plugin line. Should
 | `kubectl edit configmap coredns -n kube-system` | Fastest fix — don't export→edit→apply |
 | `hosts` plugin needs `fallthrough` | Without it, non-matching queries return NXDOMAIN |
 | Only remove the broken line in Corefile | Don't remove `forward` plugin unless it's the problem |
+
+### Static Pod Troubleshooting (Troubleshooting Drill)
+| Gotcha | Rule |
+|--------|------|
+| `crictl ps -a` — the `-a` flag | Without it you only see running containers, not crashed ones |
+| `crictl logs <container-id>` | Shows the exact error — no guessing needed |
+| After editing manifest, just wait | kubelet auto-restarts static pods — no `systemctl restart` needed |
+| `journalctl -u kubelet` | Fallback when crictl doesn't give enough info |
+
+### Monitoring & Logs (Troubleshooting Drill)
+| Gotcha | Rule |
+|--------|------|
+| `kubectl top pods -A --sort-by=cpu` | `-A` is critical — don't miss pods in other namespaces |
+| `--no-headers \| head -1 \| awk '{print $2}'` | One-liner to extract just the pod name to file |
+| `kubectl logs deploy/<name>` | Skip finding pod name — works for any deployment |
+| `kubectl logs <pod> -p` | `-p` is short for `--previous` — get crashed instance logs |
+| `kubectl logs <pod> -c <container>` | Required for multi-container pods |
+| `--tail=N` vs `\| tail -N` | `--tail` is faster on pods with huge logs |
+| CrashLoopBackOff + missing file | Remove the bad flag — don't create the missing file |
+
+### Services & NetworkPolicy (Troubleshooting Drill)
+| Gotcha | Rule |
+|--------|------|
+| `kubectl get endpoints` | Fastest check — no endpoints = selector or pod issue |
+| IP works but name fails | Always a DNS problem — check NetworkPolicy DNS egress |
+| DNS egress: port 53 UDP **and** TCP | Both protocols needed — UDP alone is not enough |
+| `namespaceSelector: {}` for DNS | CoreDNS is in kube-system — needs cross-namespace egress |
+| `systemctl enable --now kubelet` | One command to start AND persist across reboots |
 
 ### General Exam
 | Gotcha | Rule |
