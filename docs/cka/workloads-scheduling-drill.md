@@ -1,4 +1,4 @@
-# CKA Workloads & Scheduling — Practice Drill Reference (Q1-Q9)
+# CKA Workloads & Scheduling — Practice Drill Reference (Q1-Q15) COMPLETE
 
 **Domain weight:** 15% | **Exam date:** Jan 2, 2027
 **Lab:** 3-node kubeadm cluster (cp1, worker1, worker2) on Multipass, Kubernetes v1.31.14
@@ -18,6 +18,12 @@
 | Q7 | HPA Creation | Autoscaling | PASS | None | techiescamp, Certometrics |
 | Q8 | HPA Troubleshooting | Autoscaling | PASS | None | techiescamp, PrepPool |
 | Q9 | Sidecar Container | Sidecar Pattern | PASS (2nd try) | Named container `sidecar` instead of `log-sidecar` | shoeb.off 2026, dilancs 2025 |
+| Q10 | DaemonSet on All Nodes | Self-healing | PASS | None (image tag was setup error) | techiescamp, KodeKloud |
+| Q11 | Job with Completions | Self-healing | PASS | Minor: container name `data-processor` instead of `processor` | Nov 2026 candidate, techiescamp |
+| Q12 | CronJob with History Limits | Self-healing | PASS | Minor: container name `db-backup` instead of `backup` | Nov 2026 candidate, KodeKloud |
+| Q13 | nodeAffinity | Pod scheduling | PASS | None | Pass4Success, Neto 2026 |
+| Q14 | Taints + Tolerations + Affinity | Pod scheduling | PASS | None | dilancs 2025, Pass4Success |
+| Q15 | Node Drain & Uncordon | Pod scheduling | PASS | None | shoeb.off 2026, dilancs 2025 |
 
 ---
 
@@ -68,6 +74,12 @@ kubectl describe pod <pod-name> | grep -A5 Events
 
 **Lesson:** Copy the exact resource/container name from the exam question. The automated grader checks names verbatim. This applies to all named resources: containers, volumes, ConfigMaps, Secrets, namespaces.
 
+### 4. Container Name ≠ Resource Name — Recurring Pattern (Q11, Q12)
+
+**What happened:** In Q11, task asked for container `processor` but I named it `data-processor` (same as the Job name). In Q12, task asked for container `backup` but I named it `db-backup` (same as the CronJob name). Combined with Q9's `sidecar` vs `log-sidecar`, this is 3 occurrences of the same mistake.
+
+**Lesson:** The resource name (Job/CronJob/Deployment) and the container name are independent fields. Read them separately from the question. `kubectl create job` defaults the container name to the job name — always check and rename if the question specifies a different container name.
+
 ---
 
 ## Key Gotchas from This Drill
@@ -95,6 +107,28 @@ kubectl describe pod <pod-name> | grep -A5 Events
 | Sidecar shares volume with main container | Both containers mount the same `emptyDir` volume at the same path |
 | Sidecar streams logs via `tail -f` | Command: `tail -f /var/log/app/app.log` to stdout |
 | Exact container name matters | Copy verbatim from the question |
+
+### DaemonSet
+| Gotcha | Rule |
+|--------|------|
+| DaemonSet on control plane needs toleration | Add toleration for `node-role.kubernetes.io/control-plane:NoSchedule` |
+| DaemonSet runs one pod per node | DESIRED count = number of matching nodes |
+
+### Job / CronJob
+| Gotcha | Rule |
+|--------|------|
+| `completions` vs `parallelism` | `completions` = total pods to finish, `parallelism` = how many run at once |
+| `backoffLimit` | Number of retries before marking Job as failed |
+| CronJob history limits | `successfulJobsHistoryLimit` and `failedJobsHistoryLimit` control retained Job records |
+| `kubectl create job/cronjob` defaults container name to resource name | Always check and rename if question specifies a different container name |
+
+### Node Drain / Maintenance
+| Gotcha | Rule |
+|--------|------|
+| `kubectl drain` needs `--ignore-daemonsets` | DaemonSet pods can't be evicted; this flag skips them |
+| `--delete-emptydir-data` | Required if any pods use emptyDir volumes |
+| Pods don't move back after uncordon | Only NEW pods will schedule on the uncordoned node |
+| `kubectl uncordon` makes node schedulable again | Removes the `SchedulingDisabled` status |
 
 ### Scheduling / Resource Requests
 
@@ -247,18 +281,85 @@ spec:
 
 **Verification:** `kubectl logs <pod> -c log-sidecar` shows streaming app logs.
 
----
+### Q10: DaemonSet on All Nodes Including Control Plane
 
-## Remaining Questions (Q10-Q15)
+**Task:** Create DaemonSet `log-collector` in `kube-logging` namespace with `fluentd:v1.16`, running on ALL nodes including the tainted control plane.
 
-| Q | Planned Topic | Sub-topic | Status |
-|---|---------------|-----------|--------|
-| Q10 | DaemonSet | Self-healing | Not started |
-| Q11 | Job | Self-healing | Not started |
-| Q12 | CronJob | Self-healing | Not started |
-| Q13 | nodeAffinity | Pod scheduling | Not started |
-| Q14 | Taints/Tolerations | Pod scheduling | Not started |
-| Q15 | Pod scheduling | Pod scheduling | Not started |
+**Key point:** Must add toleration for `node-role.kubernetes.io/control-plane:NoSchedule`.
+
+```yaml
+tolerations:
+- key: node-role.kubernetes.io/control-plane
+  effect: NoSchedule
+```
+
+**Verification:** 3 pods, one per node (cp1, worker1, worker2).
+
+### Q11: Job with Completions and Parallelism
+
+**Task:** Create Job `data-processor` in `batch-jobs` namespace. Container `processor`, busybox:1.36. `completions: 4`, `parallelism: 2`, `backoffLimit: 3`.
+
+**Key commands:**
+```bash
+kubectl create job data-processor --image=busybox:1.36 -n batch-jobs --dry-run=client -o yaml > job.yaml
+# Edit: add completions, parallelism, backoffLimit, rename container
+```
+
+**Verification:** Job Complete with 4/4 completions, 16s duration (2 batches of 2).
+
+### Q12: CronJob with History Limits
+
+**Task:** Create CronJob `db-backup` in `scheduled-tasks` namespace. Container `backup`, busybox:1.36. Schedule `*/1 * * * *`, `successfulJobsHistoryLimit: 3`, `failedJobsHistoryLimit: 1`.
+
+**Key commands:**
+```bash
+kubectl create cronjob db-backup --image=busybox:1.36 --schedule="*/1 * * * *" -n scheduled-tasks --dry-run=client -o yaml > cj.yaml
+# Edit: add history limits, rename container
+```
+
+**Verification:** CronJob active, Jobs completing on schedule.
+
+### Q13: nodeAffinity — Schedule Pod to Specific Node
+
+**Task:** Create Deployment `cache-server` in `scheduling` namespace. Container `redis`, redis:7, 2 replicas. Use `requiredDuringSchedulingIgnoredDuringExecution` nodeAffinity to target nodes with `disk=ssd`.
+
+**Key YAML:**
+```yaml
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: disk
+          operator: In
+          values:
+          - ssd
+```
+
+**Verification:** Both pods on the labeled node only.
+
+### Q14: Taints + Tolerations + nodeAffinity Combined
+
+**Task:** Create Deployment `model-trainer` in `gpu-workloads` namespace. Container `trainer`, nginx:1.24, 2 replicas. Add toleration for `gpu=true:NoSchedule` AND nodeAffinity to pin pods exclusively to the tainted node.
+
+**Key point:** Toleration alone lets the pod go to the tainted node but doesn't prevent it from going elsewhere. Affinity forces it to the target node. Both are needed together.
+
+**Verification:** Both pods on the tainted node only.
+
+### Q15: Node Drain & Maintenance (Confirmed PYQ)
+
+**Task:** Drain `worker1` for maintenance (evict all pods), verify pods moved to `worker2`, then uncordon `worker1`.
+
+**Key commands:**
+```bash
+kubectl drain worker1 --ignore-daemonsets --delete-emptydir-data
+kubectl get nodes  # worker1 shows SchedulingDisabled
+kubectl get pods -n maintenance -o wide  # all on worker2
+kubectl uncordon worker1
+kubectl get nodes  # worker1 back to Ready
+```
+
+**Key point:** Pods don't automatically return to worker1 after uncordon. Only new pods will schedule there.
 
 ---
 

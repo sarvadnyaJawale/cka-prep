@@ -1,6 +1,6 @@
 # CKA Exam — Mistakes Made During Practice & Gotchas to Review
 
-## Practice Stats: 23/23 scenarios + 9/15 Workloads drill | 3 hints, 1 assist, 3 drill mistakes
+## Practice Stats: 23/23 scenarios + 15/15 Workloads drill | 3 hints, 1 assist, 4 drill mistakes
 
 ---
 
@@ -71,6 +71,9 @@ Deployment used `secretKeyRef` for `API_TOKEN` but I created the value in a Conf
 
 ### 11. Named Sidecar Container Wrong — Grader Checks Exact Names (Workloads Q9)
 Task asked for `log-sidecar`, I named it `sidecar`. Everything else was correct but `kubectl logs -c log-sidecar` failed. Copy the exact resource/container name from the question verbatim.
+
+### 12. Container Name ≠ Resource Name — Recurring Pattern (Workloads Q11, Q12)
+In Q11, task asked for container `processor` but I named it `data-processor` (same as the Job name). In Q12, task asked for container `backup` but I named it `db-backup` (same as the CronJob name). `kubectl create job/cronjob` defaults the container name to the resource name — always check and rename if the question specifies a different container name.
 
 ---
 
