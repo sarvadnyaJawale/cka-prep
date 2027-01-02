@@ -1,6 +1,6 @@
 # CKA Exam — Mistakes Made During Practice & Gotchas to Review
 
-## Practice Stats: 23/23 scenarios + 15/15 Workloads drill + 18/18 S&N drill + 12/12 Troubleshooting drill | 3 hints, 1 assist, 4 Workloads mistakes, 4 S&N mistakes, 3 Troubleshooting mistakes
+## Practice Stats: 23/23 scenarios + 15/15 Workloads drill + 18/18 S&N drill + 12/12 Troubleshooting drill + 22/22 Cluster Arch drill | 3 hints, 1 assist, 4 Workloads mistakes, 4 S&N mistakes, 3 Troubleshooting mistakes, 4 Cluster Arch mistakes
 
 ---
 
@@ -95,6 +95,18 @@ Wrote answer to `high-memory-node.txt` instead of the required `high-mem-node.tx
 
 ### 19. Wrote All Log Lines Instead of Last Line Only (Troubleshooting Q7)
 Task said "write the last line" but wrote all 4 lines to the file. Use `| tail -1` or `--tail=1` to extract exactly what's asked. Read task requirements carefully.
+
+### 20. Missing `kubeadm upgrade node` on Worker — 3 Attempts (Cluster Arch Q8)
+Worker upgrade procedure omitted `kubeadm upgrade node` and kubeadm package upgrade step. Worker uses `kubeadm upgrade node`, NOT `kubeadm upgrade apply`. Took 3 attempts to get the complete sequence right.
+
+### 21. etcd Restore — Edited Manifest While etcd Running (Cluster Arch Q10)
+Updated etcd.yaml `--data-dir` and `hostPath` while etcd was still running. etcd restarted and overwrote the restored data with a fresh empty cluster (202 keys vs 1527). Fix: move manifest out FIRST → restore → edit → move back.
+
+### 22. Forgot `--kubeconfig=` Flag on kubectl config Commands (Cluster Arch Q11)
+Ran `kubectl config set-credentials` and `set-context` without `--kubeconfig=<path>`. Credentials went to default `~/.kube/config` instead of the target file. Every `kubectl config` command targeting a separate file needs `--kubeconfig=<path>`.
+
+### 23. Wrong CNI Config File and CRI Socket (Cluster Arch Q19)
+Wrote `calico-kubeconfig` (helper file) instead of `10-calico.conflist` (actual CNI config). Wrote `/var/run/nri/nri.sock` (NRI socket) instead of CRI socket. CNI config = `.conflist` file. CRI socket = node annotation `kubeadm.alpha.kubernetes.io/cri-socket`.
 
 ---
 
@@ -216,6 +228,48 @@ Task said "write the last line" but wrote all 4 lines to the file. Use `| tail -
 | DNS egress: port 53 UDP **and** TCP | Both protocols needed — UDP alone is not enough |
 | `namespaceSelector: {}` for DNS | CoreDNS is in kube-system — needs cross-namespace egress |
 | `systemctl enable --now kubelet` | One command to start AND persist across reboots |
+
+### kubeadm Upgrade (Cluster Arch Drill)
+| Gotcha | Rule |
+|--------|------|
+| Drain comes AFTER `kubeadm upgrade apply/node` | Official docs: upgrade kubeadm → apply/node → THEN drain → kubelet pkg |
+| Worker uses `kubeadm upgrade node` not `apply` | `apply` is only for first control plane node |
+| `apt-mark unhold/hold` around every package install | Forget unhold = install blocked silently |
+| Upgrade kubeadm package BEFORE running upgrade command | kubeadm binary must match target version |
+
+### etcd Backup & Restore (Cluster Arch Drill)
+| Gotcha | Rule |
+|--------|------|
+| Find cert paths: `grep -E "cert-file\|key-file\|trusted-ca" etcd.yaml` | Don't read full manifest — grep is 10x faster |
+| `ETCDCTL_API=3` required for snapshot commands | Without it, etcdctl uses v2 API |
+| Restore: move manifest out FIRST | Editing manifest in-place = etcd overwrites restored data |
+| Restore creates NEW cluster ID | Apiserver may need restart after restore |
+| `etcdutl` for restore (not `etcdctl`) | `etcdctl snapshot restore` deprecated in newer versions |
+
+### Kubeconfig & Certificates (Cluster Arch Drill)
+| Gotcha | Rule |
+|--------|------|
+| `--kubeconfig=<path>` on EVERY kubectl config command | Without it, writes to default `~/.kube/config` |
+| Forbidden ≠ Unauthorized | Forbidden = auth worked, no RBAC. Unauthorized = bad creds |
+| CSR needs `signerName: kubernetes.io/kube-apiserver-client` | Missing = CSR rejected |
+| CSR `request:` field must be base64-encoded | `cat user.csr \| base64 \| tr -d '\n'` |
+| `openssl x509 -enddate -noout` for expiry | Most common cert inspection on exam |
+
+### CNI / Container Runtime (Cluster Arch Drill)
+| Gotcha | Rule |
+|--------|------|
+| CNI config = `.conflist` or `.conf` file in `/etc/cni/net.d/` | NOT `calico-kubeconfig` — that's a helper |
+| CRI socket from node annotation | `kubeadm.alpha.kubernetes.io/cri-socket` |
+| Runtime version from node info | `.status.nodeInfo.containerRuntimeVersion` |
+| NotReady + "CNI plugin not initialized" | Check `/etc/cni/net.d/` — config likely missing |
+
+### CRDs (Cluster Arch Drill)
+| Gotcha | Rule |
+|--------|------|
+| CRD name = `<plural>.<group>` | Must match exactly |
+| Minimum schema: `openAPIV3Schema: type: object` | Without schema, CRD creation is rejected |
+| Deleting CRD cascade-deletes ALL CRs | API endpoint itself ceases to exist |
+| `kubectl get crd --no-headers \| wc -l` | Fast count for any resource type |
 
 ### General Exam
 | Gotcha | Rule |
